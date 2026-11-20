@@ -1,11 +1,13 @@
 package io.sherdor.clinicmanagementsystem.controller;
 
 import io.sherdor.clinicmanagementsystem.dto.DoctorDTO;
+import io.sherdor.clinicmanagementsystem.dto.request.CreateDoctorRequest;
 import io.sherdor.clinicmanagementsystem.service.DoctorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,8 +30,9 @@ public class DoctorController {
     }
 
     @PostMapping
-    public ResponseEntity<DoctorDTO> createDoctor(@Valid @RequestBody DoctorDTO doctorDTO) {
-        var created = doctorService.create(doctorDTO);
+    @PreAuthorize("hasRole('CHIEF_DOCTOR')")
+    public ResponseEntity<DoctorDTO> createDoctor(@Valid @RequestBody CreateDoctorRequest request) {
+        var created = doctorService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(created);
     }

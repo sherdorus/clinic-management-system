@@ -1,6 +1,7 @@
 package io.sherdor.clinicmanagementsystem.service;
 
 import io.sherdor.clinicmanagementsystem.dto.DoctorDTO;
+import io.sherdor.clinicmanagementsystem.dto.request.CreateDoctorRequest;
 import io.sherdor.clinicmanagementsystem.entity.AppUser;
 import io.sherdor.clinicmanagementsystem.enums.Role;
 import io.sherdor.clinicmanagementsystem.exception.ResourceNotFoundException;
@@ -8,6 +9,7 @@ import io.sherdor.clinicmanagementsystem.repository.AppUserRepository;
 import io.sherdor.clinicmanagementsystem.repository.DoctorRepository;
 import io.sherdor.clinicmanagementsystem.repository.SpecialtyRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -21,6 +23,7 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final SpecialtyRepository specialtyRepository;
     private final AppUserRepository appUserRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public List<DoctorDTO> findAll() {
 
@@ -36,14 +39,29 @@ public class DoctorService {
         return DoctorDTO.fromEntity(doctor);
     }
 
-    public DoctorDTO create(DoctorDTO doctorDTO) {
-        var specialty = specialtyRepository.findById(doctorDTO.getSpecialtyId())
+
+    public DoctorDTO create (CreateDoctorRequest request){
+        if (doctorRepository.existsByEmailIgnoreCase(request.getEmail())
+            || appUserRepository.existsByEmailIgnoreCase(request.getEmail())) {
+            throw new IllegalStateException("An account or doctor with this email already exists");
+        }
+        var specialty = specialtyRepository.findById(request.getSpecialtyId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Specialty not found with id: " + doctorDTO.getSpecialtyId()
+                        "Specialty not found with id: " + request.getSpecialtyId()
                 ));
-        var doctor = doctorDTO.toEntity();
-        doctor.setSpecialty(specialty);
+
+        var doctor = request.toEntity(specialty);
         var savedDoctor = doctorRepository.save(doctor);
+        var appUser = AppUser.builder()
+                .email(request.getEmail())
+                .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .role(Role.DOCTOR)
+                .doctor(savedDoctor)
+                .enabled(true)
+                .accountNonLocked(true)
+                .build();
+
+        appUserRepository.save(appUser);
         return DoctorDTO.fromEntity(savedDoctor);
     }
 

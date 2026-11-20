@@ -18,4 +18,6 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
         WHERE au.role = 'CHIEF_DOCTOR'
         """, nativeQuery = true)
     Optional<Doctor> findChiefDoctor();
+
+    boolean existsByEmailIgnoreCase(String email);
 }
