@@ -3,11 +3,13 @@ package io.sherdor.clinicmanagementsystem.dto.request;
 import io.sherdor.clinicmanagementsystem.entity.Doctor;
 import io.sherdor.clinicmanagementsystem.entity.Specialty;
 import jakarta.validation.constraints.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class CreateDoctorRequest {
     @NotBlank(message = "First name is required")
     String firstName;
