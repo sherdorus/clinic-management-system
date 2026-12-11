@@ -37,7 +37,7 @@ public class DoctorServiceTest {
     @InjectMocks
     private DoctorService doctorService;
     @Mock
-    private Specialty specialty = mock(Specialty.class);
+    private Specialty specialty;
 
     CreateDoctorRequest request;
 
